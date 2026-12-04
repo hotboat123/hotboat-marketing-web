@@ -3,6 +3,10 @@ node_modules/
 __pycache__/
 *.py[cod]
 
+# Local-only sqlite fallback (used when DATABASE_URL isn't set); was
+# previously committed and publicly downloadable via the old static mount.
+*.db
+
 .DS_Store
 Thumbs.db
 desktop.ini

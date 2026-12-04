@@ -1,5 +1,36 @@
-fastapi>=0.110.0
-uvicorn[standard]>=0.27.0
-python-multipart>=0.0.9
-pytz>=2024.1
-psycopg2-binary>=2.9.9
+# Core
+fastapi==0.115.6
+uvicorn[standard]==0.27.0
+python-multipart==0.0.9
+pytz==2024.1
+psycopg2-binary==2.9.9
+
+# ─────────────────────────────────────────────────────────────────────────
+# Pinned for a reproducible build. On 2026-12-04, a routine deploy triggered
+# a fresh pip resolve of the old "fastapi>=0.110.0" / "uvicorn>=0.27.0"
+# floors. It picked fastapi 0.162.5, whose new built-in telemetry ASGI
+# middleware throws (`get_logger() takes 1 positional argument but 3 were
+# given`) on every single request — a 500 on every route in production.
+# Reproduced and confirmed locally; fixed by pinning fastapi to 0.115.6
+# (last version before that telemetry feature; verified to serve /, /packs,
+# /api/stats and /privacidad/ correctly). The block below is the full
+# `pip freeze` of a clean install of the pins above, so a future
+# `pip install -r requirements.txt` reproduces this exact dependency tree
+# instead of silently drifting to whatever is newest that day.
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+colorama==0.4.6
+exceptiongroup==1.3.2
+h11==0.16.0
+httptools==0.9.0
+idna==3.21
+pydantic==2.14.4
+pydantic_core==2.50.5
+python-dotenv==1.2.4
+PyYAML==6.0.4
+starlette==0.41.3
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+watchfiles==1.3.0
+websockets==16.1.1

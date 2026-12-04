@@ -4,9 +4,9 @@ from pathlib import Path
 from typing import Optional
 
 import pytz
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -289,4 +289,26 @@ def landing_fr():
     return _serve_index()
 
 
-app.mount("/", StaticFiles(directory=os.path.dirname(__file__) or ".", html=True), name="static")
+# ── Static assets ─────────────────────────────────────────────────────────
+# Deliberately NOT a catch-all mount at "/" — that used to serve the entire
+# repo root (api.py, env.example, visitor_events.db included) as public
+# files. Only the folders/files the site actually links to are exposed.
+_PUBLIC_ROOT_FILES = {
+    "LOGO_HOTBOAT.svg",
+    "LOGO_HOTBOAT.xml",
+    "logo_hotboat.jpg",
+    "logo_hotboat_blanco.png",
+    "tracker.js",
+}
+
+
+@app.get("/{filename}")
+def public_root_file(filename: str):
+    if filename not in _PUBLIC_ROOT_FILES:
+        raise HTTPException(status_code=404)
+    return FileResponse(_ROOT_DIR / filename)
+
+
+app.mount("/images", StaticFiles(directory=_ROOT_DIR / "images"), name="images")
+app.mount("/packs", StaticFiles(directory=_ROOT_DIR / "packs"), name="packs-assets")
+app.mount("/privacidad", StaticFiles(directory=_ROOT_DIR / "privacidad", html=True), name="privacidad")

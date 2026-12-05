@@ -15,6 +15,11 @@ from meta_pixel import (
     get_meta_pixel_id,
     meta_pixel_startup_message,
 )
+from tiktok_pixel import (
+    apply_tiktok_pixel_placeholder,
+    get_tiktok_pixel_id,
+    tiktok_pixel_startup_message,
+)
 from gtm import (
     apply_gtm_placeholders,
     get_gtm_container_id,
@@ -26,6 +31,8 @@ _INDEX_PATH = _ROOT_DIR / "index.html"
 _PACKS_PATH = _ROOT_DIR / "packs.html"
 _META_PIXEL_ID = get_meta_pixel_id()
 print(meta_pixel_startup_message(), flush=True)
+_TIKTOK_PIXEL_ID = get_tiktok_pixel_id()
+print(tiktok_pixel_startup_message(), flush=True)
 _GTM_CONTAINER_ID = get_gtm_container_id()
 print(gtm_startup_message(), flush=True)
 
@@ -239,6 +246,7 @@ def session_detail(sid: str):
 def _serve_index() -> HTMLResponse:
     raw = _INDEX_PATH.read_text(encoding="utf-8")
     body = apply_meta_pixel_placeholder(raw, _META_PIXEL_ID)
+    body = apply_tiktok_pixel_placeholder(body, _TIKTOK_PIXEL_ID)
     body = apply_gtm_placeholders(body, _GTM_CONTAINER_ID)
     return HTMLResponse(content=body, media_type="text/html; charset=utf-8")
 
@@ -246,6 +254,7 @@ def _serve_index() -> HTMLResponse:
 def _serve_packs() -> HTMLResponse:
     raw = _PACKS_PATH.read_text(encoding="utf-8")
     body = apply_meta_pixel_placeholder(raw, _META_PIXEL_ID)
+    body = apply_tiktok_pixel_placeholder(body, _TIKTOK_PIXEL_ID)
     body = apply_gtm_placeholders(body, _GTM_CONTAINER_ID)
     return HTMLResponse(content=body, media_type="text/html; charset=utf-8")
 
